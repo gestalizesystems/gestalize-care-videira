@@ -1,7 +1,13 @@
 class BookingMailer < ApplicationMailer
+  GUIA_CONSULTORIO_PATH = Rails.root.join("lib/assets/Videira_Clinic_Guia_do_Consultorio.pdf")
+
   def confirmation(booking_group)
     @group   = booking_group
     @dentist = booking_group.dentist
+    attachments[GUIA_CONSULTORIO_PATH.basename.to_s] = {
+      mime_type: "application/pdf",
+      content:   File.binread(GUIA_CONSULTORIO_PATH)
+    }
     mail(to: @dentist.email, subject: "Pagamento confirmado — Videira Clinic")
   end
 
