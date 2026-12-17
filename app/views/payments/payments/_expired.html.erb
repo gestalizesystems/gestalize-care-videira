@@ -8,8 +8,16 @@
   </div>
   <h2 class="text-2xl font-medium mb-2 text-vdc-primary">Pagamento expirado</h2>
   <p class="text-sm mb-6 text-vdc-secondary">
-    O tempo para pagamento expirou e os horários foram liberados.
-    Você pode fazer uma nova reserva.
+    <% if payment.slot_change? %>
+      A alteração de turno não foi feita. Sua reserva original continua valendo.
+    <% else %>
+      O tempo para pagamento expirou e os horários foram liberados.
+      Você pode fazer uma nova reserva.
+    <% end %>
   </p>
-  <%= link_to "Escolher novos horários →", root_path, class: "btn-primary inline-block" %>
+  <% if payment.slot_change? %>
+    <%= link_to "Ver minhas reservas →", reservas_path, data: { turbo_frame: "_top" }, class: "btn-primary inline-block" %>
+  <% else %>
+    <%= link_to "Escolher novos horários →", root_path, class: "btn-primary inline-block" %>
+  <% end %>
 </div>

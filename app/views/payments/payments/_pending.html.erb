@@ -35,13 +35,13 @@
   <% end %>
 
   <p class="text-xs mb-5 text-vdc-secondary">
-    Após o pagamento aprovado, sua reserva é confirmada automaticamente.
+    <%= payment.slot_change? ? "A alteração só vale após o pagamento aprovado." : "Após o pagamento aprovado, sua reserva é confirmada automaticamente." %>
   </p>
 
   <%= button_to cancelar_pagamento_path(payment), method: :post,
         class: "text-xs underline cursor-pointer",
         style: "color: #d4183d",
-        data: { turbo_confirm: "Cancelar esta reserva e liberar os horários?" } do %>
-    Cancelar reserva
+        data: { turbo_confirm: payment.slot_change? ? "Desistir da alteração e manter o turno atual?" : "Cancelar esta reserva e liberar os horários?" } do %>
+    <%= payment.slot_change? ? "Desistir da alteração" : "Cancelar reserva" %>
   <% end %>
 </div>

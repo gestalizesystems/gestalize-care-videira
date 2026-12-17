@@ -38,9 +38,9 @@ class CreditIssuer < ApplicationService
     [ paid_total + used_credit, @group.total_cents - unpaid_difference_cents ].min.clamp(0..)
   end
 
-  # Diferença de troca de turno ainda não paga: já está no total da reserva.
-  # Insumos avulsos só entram no total depois de pagos.
+  # Cobranças antigas de troca de turno (sem slot_change) já estão no total mesmo
+  # sem pagamento. Trocas retidas e insumos avulsos só entram depois de pagos.
   def unpaid_difference_cents
-    @group.payments.where.not(status: "paid").select { |p| p.extras.blank? }.sum(&:amount_cents)
+    @group.payments.where.not(status: "paid").reject { |p| p.extras.present? || p.slot_change? }.sum(&:amount_cents)
   end
 end

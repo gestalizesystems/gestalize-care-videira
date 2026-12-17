@@ -1,17 +1,18 @@
 Turno anterior:
-<%= @old_av.label %> — <%= l(@old_av.date, format: :default) %>, <%= @old_av.starts_at.strftime("%H:%M") %>–<%= @old_av.ends_at.strftime("%H:%M") %> (R$ <%= money(@old_price_cents) %>)
+<%= @old_av.label %> — <%= l(@old_av.date, format: :default) %>, <%= @old_av.starts_at.strftime("%H:%M") %>–<%= @old_av.ends_at.strftime("%H:%M") %><%= " (R$ #{money(@old_price_cents)})" if @old_price_cents %>
 
 Novo turno:
-<%= @new_av.label %> — <%= l(@new_av.date, format: :default) %>, <%= @new_av.starts_at.strftime("%H:%M") %>–<%= @new_av.ends_at.strftime("%H:%M") %> (R$ <%= money(@new_price_cents) %>)
+<%= @new_av.label %> — <%= l(@new_av.date, format: :default) %>, <%= @new_av.starts_at.strftime("%H:%M") %>–<%= @new_av.ends_at.strftime("%H:%M") %><%= " (R$ #{money(@new_price_cents)})" if @new_price_cents %>
 
-<% if @new_price_cents == @old_price_cents %>
+<% if @new_price_cents.nil? %>
+<% elsif @new_price_cents == @old_price_cents %>
 Sem diferença de valor.
 <% else %>
 <% if @credit_used_cents.positive? %>
 Diferença paga com créditos: R$ <%= money(@credit_used_cents) %>
 <% end %>
 <% if @charge %>
-<%= @charge.paid? ? "Diferença paga" : "Diferença a pagar no site" %>: R$ <%= money(@charge.amount_cents) %>
+Diferença paga: R$ <%= money(@charge.amount_cents) %>
 <% end %>
 <% if @credit_generated_cents.positive? %>
 Crédito gerado: R$ <%= money(@credit_generated_cents) %>

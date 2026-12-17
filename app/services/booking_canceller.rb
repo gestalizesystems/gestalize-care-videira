@@ -20,6 +20,7 @@ class BookingCanceller < ApplicationService
     group_was_confirmed = group.confirmed?
 
     ActiveRecord::Base.transaction do
+      group.release_pending_slot_changes!
       @booking.update!(status: "cancelled")
       @booking.availability.update!(status: "available")
 

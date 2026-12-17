@@ -78,7 +78,7 @@ class BookingMailer < ApplicationMailer
 
   private
 
-  # charge: pagamento (pago ou pendente) da diferença; nil se não houve cobrança.
+  # charge: pagamento da diferença (nil se não houve). Preços nil omitem os valores.
   def set_slot_change_details(booking, old_availability:, new_availability:, old_price_cents:, new_price_cents:,
                               credit_used_cents: 0, credit_generated_cents: 0, charge: nil)
     @old_av                 = old_availability

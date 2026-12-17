@@ -1,8 +1,5 @@
-# Avisa cliente e admin de uma troca de turno.
-#
-# O cliente paga a diferença no site no ato da troca, então o e-mail espera a
-# confirmação do pagamento. Na troca feita pelo admin o cliente não está no
-# site: o aviso sai na hora, e outro quando a diferença for paga.
+# Avisa cliente e admin de uma troca de turno já efetivada.
+# charge: pagamento da diferença, quando houve.
 class SlotChangeNotifier < ApplicationService
   def initialize(details:, charge: nil)
     @details = details.symbolize_keys

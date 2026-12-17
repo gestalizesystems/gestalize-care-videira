@@ -18,6 +18,15 @@
         <span class="font-medium text-vdc-primary">R$ <%= money(e["price_cents"].to_i * e["quantity"].to_i) %></span>
       </div>
     <% end %>
+  <% elsif @payment.slot_change? %>
+    <% { "De" => "old_availability_id", "Para" => "new_availability_id" }.each do |label, key| %>
+      <% av = Availability.find_by(id: @payment.slot_change[key]) %>
+      <% next unless av %>
+      <p class="text-sm py-1 text-vdc-foreground">
+        <%= label %>: <%= av.label %> · <%= l(av.date, format: :default) %> <%= av.starts_at.strftime("%H:%M") %>
+      </p>
+    <% end %>
+    <p class="text-xs mt-1 text-vdc-secondary">Diferença da alteração de turno</p>
   <% else %>
     <% @payment.booking_group.bookings.includes(:availability).each do |b| %>
       <div class="flex justify-between text-sm py-1">

@@ -116,7 +116,7 @@ class Scheduling::BookingsController < ApplicationController
     booking = current_user.bookings.find(params[:id])
     group   = booking.booking_group
 
-    unless group.confirmed? || group.pending?
+    unless group.confirmed?
       return redirect_to reservas_path, alert: "Esta reserva não pode ser alterada."
     end
 
@@ -132,9 +132,8 @@ class Scheduling::BookingsController < ApplicationController
     result = AdminBookingSlotChanger.call(booking: booking, new_availability: new_av)
 
     if result.success?
-      if result.value[:charge_created]
-        payment = result.value[:group].payments.order(:created_at).last
-        redirect_to pagamento_path(payment), notice: "Turno alterado! Conclua o pagamento da diferença."
+      if (charge = result.value[:charge])
+        redirect_to pagamento_path(charge), notice: "Pague a diferença para confirmar a alteração do turno."
       else
         redirect_to reservas_path, notice: "Turno alterado com sucesso."
       end
