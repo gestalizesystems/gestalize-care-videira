@@ -4,6 +4,8 @@ class BookingMailer < ApplicationMailer
   def confirmation(booking_group)
     @group   = booking_group
     @dentist = booking_group.dentist
+    # Repositório público: a senha vem do ambiente, nunca do código.
+    @door_code = ENV["CLINIC_DOOR_CODE"].presence
     attachments[GUIA_CONSULTORIO_PATH.basename.to_s] = {
       mime_type: "application/pdf",
       content:   File.binread(GUIA_CONSULTORIO_PATH)

@@ -11,6 +11,10 @@ Sua reserva foi confirmada com sucesso. Detalhes:
 Total pago: R$ <%= "%.2f" % (@group.payment.amount_cents / 100.0) %>
 
 Enviamos em anexo o Guia do Consultório com as orientações para a sua reserva.
+<% if @door_code %>
+
+Senha da porta da clínica: <%= @door_code %>
+<% end %>
 
 Videira Clinic
 Av. Desembargador Moreira, 2020 — Sala 201 — Aldeota

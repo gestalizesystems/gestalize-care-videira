@@ -18,6 +18,10 @@
 
 <p>Enviamos em anexo o <strong>Guia do Consultório</strong> com as orientações para a sua reserva.</p>
 
+<% if @door_code %>
+<p><strong>Senha da porta da clínica:</strong> <%= @door_code %></p>
+<% end %>
+
 <p>
   <strong>Videira Clinic</strong><br>
   Av. Desembargador Moreira, 2020 — Sala 201 — Aldeota<br>
