@@ -76,7 +76,11 @@ class BookingGroupCreator < ApplicationService
       end
     end
 
-    BookingMailer.admin_notification(group).deliver_later if group&.confirmed?
+    # Paga só com créditos: já nasce confirmada, sem passar pelo PaymentConfirmer.
+    if group&.confirmed?
+      BookingMailer.confirmation(group).deliver_later
+      BookingMailer.admin_notification(group).deliver_later
+    end
     success(group.reload)
   rescue SlotUnavailableError, PaymentError => e
     failure(e.message)
