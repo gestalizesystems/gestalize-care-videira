@@ -2,20 +2,19 @@
 
 <p><strong>Profissional:</strong> <%= @dentist.name %> (<%= @dentist.email %>)</p>
 
-<p><strong>Turno cancelado:</strong></p>
-<p>
-  <%= @booking.availability.label %> —
-  <%= l(@booking.availability.date, format: :default) %>,
-  <%= @booking.availability.starts_at.strftime("%H:%M") %>–<%= @booking.availability.ends_at.strftime("%H:%M") %>
-</p>
+<p><strong>Turnos cancelados:</strong></p>
+<ul>
+  <% @group.bookings.includes(:availability).each do |b| %>
+    <li>
+      <%= b.availability.label %> —
+      <%= l(b.availability.date, format: :default) %>,
+      <%= b.availability.starts_at.strftime("%H:%M") %>–<%= b.availability.ends_at.strftime("%H:%M") %>
+    </li>
+  <% end %>
+</ul>
 
-<p>
-  <strong>Status da reserva:</strong>
-  <%= @group.cancelled? ? "Reserva totalmente cancelada" : "Cancelamento parcial — outros turnos mantidos" %>
-</p>
+<p><strong>Crédito gerado:</strong> <%= @credit ? "R$ #{money(@credit.amount_cents)}" : "nenhum" %></p>
 
-<% if @group.cancelled? %>
-  <p><strong>Crédito devolvido:</strong> R$ <%= money(@group.total_cents) %></p>
-<% end %>
+<p><strong>Saldo total de créditos do cliente:</strong> R$ <%= money(@balance_cents) %></p>
 
 <p><strong>Videira Clinic</strong></p>

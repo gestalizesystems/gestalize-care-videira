@@ -61,4 +61,38 @@ RSpec.describe BookingMailer, type: :mailer do
       expect(attachment.body.decoded).to start_with("%PDF")
     end
   end
+
+  describe "e-mails de cancelamento" do
+    let(:group)  { create(:booking_group, :cancelled, :with_bookings) }
+    let!(:owner) { create(:user, :owner, clinic: group.clinic) }
+    let(:credit) { create(:credit, user: group.dentist, clinic: group.clinic, amount_cents: 17_000) }
+
+    before do
+      create(:credit, user: group.dentist, clinic: group.clinic, amount_cents: 5_000)
+      create(:credit, :used, user: group.dentist, clinic: group.clinic, amount_cents: 9_000)
+    end
+
+    it "informa ao cliente o crédito gerado e o saldo total" do
+      credit
+      mail = described_class.cancellation(group, credit)
+
+      expect(mail.to).to eq([ group.dentist.email ])
+      expect(mail.html_part.decoded).to include("Crédito gerado:</strong> R$ 170,00", "Saldo total de créditos:</strong> R$ 220,00")
+      expect(mail.text_part.decoded).to include("Crédito gerado: R$ 170,00", "Saldo total de créditos: R$ 220,00")
+    end
+
+    it "informa ao admin o crédito gerado e o saldo do cliente" do
+      credit
+      mail = described_class.admin_cancellation_notification(group, credit)
+
+      expect(mail.to).to eq([ owner.email ])
+      expect(mail.html_part.decoded).to include("Crédito gerado:</strong> R$ 170,00", "Saldo total de créditos do cliente:</strong> R$ 220,00")
+      expect(mail.text_part.decoded).to include("Crédito gerado: R$ 170,00", "Saldo total de créditos do cliente: R$ 220,00")
+    end
+
+    it "não menciona crédito gerado quando não houve" do
+      expect(described_class.cancellation(group).text_part.decoded).not_to include("Crédito gerado")
+      expect(described_class.admin_cancellation_notification(group).text_part.decoded).to include("Crédito gerado: nenhum")
+    end
+  end
 end

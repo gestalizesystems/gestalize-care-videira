@@ -17,9 +17,9 @@ class BookingMailer < ApplicationMailer
     mail(to: @dentist.email, subject: "#{@title} — Videira Clinic")
   end
 
-  def cancellation(booking_group)
-    @group   = booking_group
-    @dentist = booking_group.dentist
+  # credit: crédito gerado pelo cancelamento (nil quando nada foi pago).
+  def cancellation(booking_group, credit = nil)
+    set_cancellation_details(booking_group, credit)
     mail(to: @dentist.email, subject: "Reserva cancelada — Videira Clinic")
   end
 
@@ -38,11 +38,9 @@ class BookingMailer < ApplicationMailer
     mail(to: owner.email, subject: "Nova reserva confirmada — #{@dentist.name}")
   end
 
-  def admin_cancellation_notification(booking, group)
-    @booking = booking
-    @group   = group
-    @dentist = group.dentist
-    owner    = group.clinic.users.find_by(role: "owner")
+  def admin_cancellation_notification(booking_group, credit = nil)
+    set_cancellation_details(booking_group, credit)
+    owner = booking_group.clinic.users.find_by(role: "owner")
     return if owner.nil?
 
     mail(to: owner.email, subject: "Reserva cancelada — #{@dentist.name}")
@@ -68,5 +66,14 @@ class BookingMailer < ApplicationMailer
     return if owner.nil?
 
     mail(to: owner.email, subject: "Insumos comprados — #{@dentist.name}")
+  end
+
+  private
+
+  def set_cancellation_details(booking_group, credit)
+    @group         = booking_group
+    @dentist       = booking_group.dentist
+    @credit        = credit
+    @balance_cents = Credit.balance_for(user: @dentist, clinic: booking_group.clinic)
   end
 end

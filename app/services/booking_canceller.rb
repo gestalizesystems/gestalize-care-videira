@@ -34,8 +34,9 @@ class BookingCanceller < ApplicationService
     end
 
     GoogleCalendarSyncJob.perform_later("remove", @booking.id)
-    BookingMailer.admin_cancellation_notification(@booking, group).deliver_later
-    issue_credit_if_eligible(group, group_was_confirmed)
+    credit = issue_credit_if_eligible(group, group_was_confirmed)
+    BookingMailer.cancellation(group, credit).deliver_later
+    BookingMailer.admin_cancellation_notification(group, credit).deliver_later
 
     success(@booking)
   rescue ActiveRecord::RecordInvalid => e
@@ -47,8 +48,6 @@ class BookingCanceller < ApplicationService
   def issue_credit_if_eligible(group, group_was_confirmed)
     return unless group_was_confirmed && group.reload.cancelled?
 
-    BookingMailer.cancellation(group).deliver_later
-    result = CreditIssuer.call(booking_group: group, reason: @reason)
-    BookingMailer.credit_issued(group.dentist, result.value).deliver_later if result.success? && result.value
+    CreditIssuer.call(booking_group: group, reason: @reason).value
   end
 end

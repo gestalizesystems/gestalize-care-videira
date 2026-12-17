@@ -2,12 +2,12 @@ Reserva cancelada
 
 Profissional: <%= @dentist.name %> (<%= @dentist.email %>)
 
-Turno cancelado:
-<%= @booking.availability.label %> — <%= l(@booking.availability.date, format: :default) %>, <%= @booking.availability.starts_at.strftime("%H:%M") %>–<%= @booking.availability.ends_at.strftime("%H:%M") %>
-
-Status da reserva: <%= @group.cancelled? ? "Reserva totalmente cancelada" : "Cancelamento parcial — outros turnos mantidos" %>
-<% if @group.cancelled? %>
-Crédito devolvido: R$ <%= money(@group.total_cents) %>
+Turnos cancelados:
+<% @group.bookings.includes(:availability).each do |b| %>
+- <%= b.availability.label %> — <%= l(b.availability.date, format: :default) %>, <%= b.availability.starts_at.strftime("%H:%M") %>–<%= b.availability.ends_at.strftime("%H:%M") %>
 <% end %>
+
+Crédito gerado: <%= @credit ? "R$ #{money(@credit.amount_cents)}" : "nenhum" %>
+Saldo total de créditos do cliente: R$ <%= money(@balance_cents) %>
 
 Videira Clinic

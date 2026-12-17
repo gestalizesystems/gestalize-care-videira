@@ -49,6 +49,17 @@ RSpec.describe BookingCanceller, type: :service do
         expect(group.reload.status).to eq("cancelled")
       end
 
+      it "envia um e-mail ao cliente e um ao admin, com o crédito gerado" do
+        group.update!(status: "confirmed")
+        create(:payment, :paid, booking_group: group, clinic: clinic, amount_cents: 17_000)
+
+        expect { BookingCanceller.call(booking: booking) }
+          .to have_enqueued_mail(BookingMailer, :cancellation).once
+          .and have_enqueued_mail(BookingMailer, :admin_cancellation_notification).once
+
+        expect(Credit.find_by(source_booking_group: group).amount_cents).to eq(17_000)
+      end
+
       it "does not cancel group when other bookings remain active" do
         other_av = create(:availability, clinic: clinic, dentist: slot_dentist, date: (availability.date + 1.day), starts_at: "10:00", ends_at: "11:00")
         create(:booking, clinic: clinic, booking_group: group, availability: other_av, dentist: booker)

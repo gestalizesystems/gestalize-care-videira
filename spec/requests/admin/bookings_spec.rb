@@ -33,6 +33,12 @@ RSpec.describe "Admin::Bookings", type: :request do
       expect(group.reload.cancelled?).to be true
     end
 
+    it "envia o e-mail de cancelamento ao cliente e ao admin" do
+      expect { patch cancelar_admin_booking_path(group) }
+        .to have_enqueued_mail(BookingMailer, :cancellation).once
+        .and have_enqueued_mail(BookingMailer, :admin_cancellation_notification).once
+    end
+
     it "blocks double cancellation" do
       group.cancel!
       patch cancelar_admin_booking_path(group)
