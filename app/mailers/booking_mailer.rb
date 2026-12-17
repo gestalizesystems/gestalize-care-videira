@@ -4,13 +4,17 @@ class BookingMailer < ApplicationMailer
   def confirmation(booking_group)
     @group   = booking_group
     @dentist = booking_group.dentist
+    # Reserva criada pelo admin pode ainda não ter sido paga de fato.
+    by_admin      = booking_group.payment.gateway == "admin"
+    @title        = by_admin ? "Reserva confirmada" : "Pagamento confirmado"
+    @amount_label = by_admin ? "Valor" : "Total pago"
     # Repositório público: a senha vem do ambiente, nunca do código.
     @door_code = ENV["CLINIC_DOOR_CODE"].presence
     attachments[GUIA_CONSULTORIO_PATH.basename.to_s] = {
       mime_type: "application/pdf",
       content:   File.binread(GUIA_CONSULTORIO_PATH)
     }
-    mail(to: @dentist.email, subject: "Pagamento confirmado — Videira Clinic")
+    mail(to: @dentist.email, subject: "#{@title} — Videira Clinic")
   end
 
   def cancellation(booking_group)

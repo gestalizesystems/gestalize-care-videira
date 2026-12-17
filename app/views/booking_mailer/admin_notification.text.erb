@@ -7,7 +7,7 @@ Turnos reservados:
 - <%= b.availability.label %> — <%= l(b.availability.date, format: :default) %>, <%= b.availability.starts_at.strftime("%H:%M") %>–<%= b.availability.ends_at.strftime("%H:%M") %>
 <% end %>
 
-Total: R$ <%= "%.2f" % (@group.total_cents / 100.0) %>
+Total: R$ <%= money(@group.total_cents) %>
 
 Forma de pagamento:
 <% payment = @group.payments.first %>

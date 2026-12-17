@@ -1,4 +1,4 @@
-Pagamento confirmado!
+<%= @title %>!
 
 Olá <%= @dentist.name %>,
 
@@ -8,7 +8,7 @@ Sua reserva foi confirmada com sucesso. Detalhes:
 - <%= b.availability.label %> — <%= l(b.availability.date, format: :default) %>, <%= b.availability.starts_at.strftime("%H:%M") %>–<%= b.availability.ends_at.strftime("%H:%M") %>
 <% end %>
 
-Total pago: R$ <%= "%.2f" % (@group.payment.amount_cents / 100.0) %>
+<%= @amount_label %>: R$ <%= money(@group.payment.amount_cents) %>
 
 Enviamos em anexo o Guia do Consultório com as orientações para a sua reserva.
 <% if @door_code %>

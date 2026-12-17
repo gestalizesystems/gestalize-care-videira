@@ -1,4 +1,4 @@
-<h2>Pagamento confirmado!</h2>
+<h2><%= @title %>!</h2>
 
 <p>Olá <%= @dentist.name %>,</p>
 
@@ -14,7 +14,7 @@
   <% end %>
 </ul>
 
-<p><strong>Total pago:</strong> R$ <%= "%.2f" % (@group.payment.amount_cents / 100.0) %></p>
+<p><strong><%= @amount_label %>:</strong> R$ <%= money(@group.payment.amount_cents) %></p>
 
 <p>Enviamos em anexo o <strong>Guia do Consultório</strong> com as orientações para a sua reserva.</p>
 

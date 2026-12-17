@@ -7,7 +7,7 @@ Turno cancelado:
 
 Status da reserva: <%= @group.cancelled? ? "Reserva totalmente cancelada" : "Cancelamento parcial — outros turnos mantidos" %>
 <% if @group.cancelled? %>
-Crédito devolvido: R$ <%= "%.2f" % (@group.total_cents / 100.0) %>
+Crédito devolvido: R$ <%= money(@group.total_cents) %>
 <% end %>
 
 Videira Clinic

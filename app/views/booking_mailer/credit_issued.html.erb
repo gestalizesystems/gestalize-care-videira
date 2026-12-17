@@ -2,7 +2,7 @@
 
 <p>Olá <%= @user.name %>,</p>
 
-<p>Um crédito de <strong>R$ <%= "%.2f" % (@credit.amount_cents / 100.0) %></strong>
+<p>Um crédito de <strong>R$ <%= money(@credit.amount_cents) %></strong>
    foi adicionado à sua conta na Videira Clinic.</p>
 
 <% if @credit.reason.present? %>

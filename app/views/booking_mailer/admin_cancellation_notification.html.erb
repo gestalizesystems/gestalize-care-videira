@@ -15,7 +15,7 @@
 </p>
 
 <% if @group.cancelled? %>
-  <p><strong>Crédito devolvido:</strong> R$ <%= "%.2f" % (@group.total_cents / 100.0) %></p>
+  <p><strong>Crédito devolvido:</strong> R$ <%= money(@group.total_cents) %></p>
 <% end %>
 
 <p><strong>Videira Clinic</strong></p>

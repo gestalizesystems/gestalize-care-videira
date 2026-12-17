@@ -10,6 +10,25 @@ RSpec.describe BookingMailer, type: :mailer do
       expect(mail.to).to eq([ group.dentist.email ])
     end
 
+    it "informa o pagamento com o valor no formato brasileiro" do
+      expect(mail.subject).to eq("Pagamento confirmado — Videira Clinic")
+      expect(mail.html_part.decoded).to include("Pagamento confirmado!", "Total pago:</strong> R$ 300,00")
+      expect(mail.text_part.decoded).to include("Pagamento confirmado!", "Total pago: R$ 300,00")
+    end
+
+    context "quando a reserva foi criada pelo admin" do
+      let!(:payment) { create(:payment, :paid, gateway: "admin", booking_group: group, clinic: group.clinic) }
+
+      it "confirma a reserva sem afirmar que houve pagamento" do
+        expect(mail.subject).to eq("Reserva confirmada — Videira Clinic")
+        [ mail.html_part, mail.text_part ].each do |part|
+          expect(part.decoded).to include("Reserva confirmada!")
+          expect(part.decoded).to match(/Valor:(<\/strong>)? R\$ 300,00/)
+          expect(part.decoded).not_to match(/Pagamento confirmado|Total pago/)
+        end
+      end
+    end
+
     context "com a senha da porta configurada" do
       around do |example|
         original = ENV["CLINIC_DOOR_CODE"]

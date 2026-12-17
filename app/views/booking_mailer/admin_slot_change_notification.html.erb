@@ -7,7 +7,7 @@
   <%= @old_av.label %> —
   <%= l(@old_av.date, format: :default) %>,
   <%= @old_av.starts_at.strftime("%H:%M") %>–<%= @old_av.ends_at.strftime("%H:%M") %>
-  (R$ <%= "%.2f" % (@old_av.price_cents / 100.0) %>)
+  (R$ <%= money(@old_av.price_cents) %>)
 </p>
 
 <p>
@@ -15,14 +15,14 @@
   <%= @new_av.label %> —
   <%= l(@new_av.date, format: :default) %>,
   <%= @new_av.starts_at.strftime("%H:%M") %>–<%= @new_av.ends_at.strftime("%H:%M") %>
-  (R$ <%= "%.2f" % (@new_av.price_cents / 100.0) %>)
+  (R$ <%= money(@new_av.price_cents) %>)
 </p>
 
 <% diff = @new_av.price_cents - @old_av.price_cents %>
 <% if diff > 0 %>
-  <p><strong>Diferença cobrada:</strong> R$ <%= "%.2f" % (diff / 100.0) %></p>
+  <p><strong>Diferença cobrada:</strong> R$ <%= money(diff) %></p>
 <% elsif diff < 0 %>
-  <p><strong>Crédito devolvido:</strong> R$ <%= "%.2f" % (-diff / 100.0) %></p>
+  <p><strong>Crédito devolvido:</strong> R$ <%= money(-diff) %></p>
 <% else %>
   <p><strong>Sem diferença de valor.</strong></p>
 <% end %>

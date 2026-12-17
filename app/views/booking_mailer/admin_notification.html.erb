@@ -13,7 +13,7 @@
   <% end %>
 </ul>
 
-<p><strong>Total:</strong> R$ <%= "%.2f" % (@group.total_cents / 100.0) %></p>
+<p><strong>Total:</strong> R$ <%= money(@group.total_cents) %></p>
 
 <p>
   <strong>Forma de pagamento:</strong>

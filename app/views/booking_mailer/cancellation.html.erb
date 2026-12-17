@@ -5,7 +5,7 @@
 <p>Sua reserva foi cancelada conforme solicitação.</p>
 
 <% if @group.payment&.paid? %>
-  <p>Um crédito de <strong>R$ <%= "%.2f" % (@group.payment.amount_cents / 100.0) %></strong>
+  <p>Um crédito de <strong>R$ <%= money(@group.payment.amount_cents) %></strong>
      foi adicionado à sua conta para uso em uma próxima reserva.</p>
 <% end %>
 
