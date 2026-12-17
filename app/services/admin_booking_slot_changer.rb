@@ -12,11 +12,13 @@ class AdminBookingSlotChanger < ApplicationService
     old_av = @booking.availability
     return failure("Selecione um turno diferente do atual.") if old_av&.id == @new_av.id
 
-    group = @booking.booking_group
-    diff  = @new_av.price_cents - @booking.price_cents # > 0 mais caro, < 0 mais barato
+    group     = @booking.booking_group
+    old_price = @booking.price_cents
+    diff      = @new_av.price_cents - old_price # > 0 mais caro, < 0 mais barato
 
     credit_to_consume = 0
     difference_attrs  = nil
+    charge            = nil
 
     if diff.positive?
       # Usa crédito disponível e cobra o restante via checkout (Pix ou cartão).
@@ -60,7 +62,7 @@ class AdminBookingSlotChanger < ApplicationService
         )
       end
 
-      group.payments.create!(**difference_attrs) if difference_attrs
+      charge = group.payments.create!(**difference_attrs) if difference_attrs
 
       extras_total   = Array(group.extras).sum { |e| e["price_cents"].to_i * e["quantity"].to_i }
       bookings_total = group.bookings.sum(:price_cents)
@@ -69,7 +71,17 @@ class AdminBookingSlotChanger < ApplicationService
     end
 
     GoogleCalendarSyncJob.perform_later("update_slot", @booking.id)
-    BookingMailer.admin_slot_change_notification(@booking, old_av).deliver_later
+    changes = {
+      old_availability:       old_av,
+      new_availability:       @new_av,
+      old_price_cents:        old_price,
+      new_price_cents:        @new_av.price_cents,
+      credit_used_cents:      credit_to_consume,
+      credit_generated_cents: [ -diff, 0 ].max,
+      charge:                 charge
+    }
+    BookingMailer.slot_change(@booking, **changes).deliver_later
+    BookingMailer.admin_slot_change_notification(@booking, **changes).deliver_later
     success({ group: group, charge_created: difference_attrs.present? })
   rescue ActiveRecord::RecordInvalid => e
     log_error(e.message)

@@ -8,6 +8,8 @@ Um crédito de R$ <%= money(@credit.amount_cents) %> foi adicionado à sua conta
 <%= @credit.reason %>
 <% end %>
 
+Saldo total de créditos: R$ <%= money(@balance_cents) %>
+
 O valor será aplicado automaticamente na sua próxima reserva.
 
 Equipe Videira Clinic

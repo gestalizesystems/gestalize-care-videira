@@ -1,20 +1,7 @@
-Turno alterado
+Reserva alterada
 
 Profissional: <%= @dentist.name %> (<%= @dentist.email %>)
 
-Turno anterior:
-<%= @old_av.label %> — <%= l(@old_av.date, format: :default) %>, <%= @old_av.starts_at.strftime("%H:%M") %>–<%= @old_av.ends_at.strftime("%H:%M") %> (R$ <%= money(@old_av.price_cents) %>)
-
-Novo turno:
-<%= @new_av.label %> — <%= l(@new_av.date, format: :default) %>, <%= @new_av.starts_at.strftime("%H:%M") %>–<%= @new_av.ends_at.strftime("%H:%M") %> (R$ <%= money(@new_av.price_cents) %>)
-
-<% diff = @new_av.price_cents - @old_av.price_cents %>
-<% if diff > 0 %>
-Diferença cobrada: R$ <%= money(diff) %>
-<% elsif diff < 0 %>
-Crédito devolvido: R$ <%= money(-diff) %>
-<% else %>
-Sem diferença de valor.
-<% end %>
+<%= render "booking_mailer/slot_change" %>
 
 Videira Clinic

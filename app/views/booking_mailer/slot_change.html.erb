@@ -1,0 +1,13 @@
+<h2>Reserva alterada</h2>
+
+<p>Olá <%= @dentist.name %>,</p>
+
+<p>Sua reserva foi alterada. Detalhes:</p>
+
+<%= render "booking_mailer/slot_change" %>
+
+<% if @charge %>
+<p><%= link_to "Pagar a diferença", pagamento_url(@charge) %></p>
+<% end %>
+
+<p>Equipe Videira Clinic</p>

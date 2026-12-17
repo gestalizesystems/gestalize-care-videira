@@ -11,9 +11,9 @@ RSpec.describe BookingMailer, type: :mailer do
     end
 
     it "informa o pagamento com o valor no formato brasileiro" do
-      expect(mail.subject).to eq("Pagamento confirmado — Videira Clinic")
-      expect(mail.html_part.decoded).to include("Pagamento confirmado!", "Total pago:</strong> R$ 300,00")
-      expect(mail.text_part.decoded).to include("Pagamento confirmado!", "Total pago: R$ 300,00")
+      expect(mail.subject).to eq("Reserva confirmada — Videira Clinic")
+      expect(mail.html_part.decoded).to include("Reserva confirmada!", "Total pago:</strong> R$ 300,00")
+      expect(mail.text_part.decoded).to include("Reserva confirmada!", "Total pago: R$ 300,00")
     end
 
     context "quando a reserva foi criada pelo admin" do
@@ -59,6 +59,29 @@ RSpec.describe BookingMailer, type: :mailer do
       expect(attachment).to be_present
       expect(attachment.mime_type).to eq("application/pdf")
       expect(attachment.body.decoded).to start_with("%PDF")
+    end
+  end
+
+  describe "e-mails de crédito" do
+    let(:clinic) { create(:clinic) }
+    let(:user)   { create(:user, :dentist, clinic: clinic) }
+    let!(:credit) { create(:credit, user: user, clinic: clinic, amount_cents: 5_000) }
+
+    it "informa o crédito adicionado e o saldo" do
+      create(:credit, user: user, clinic: clinic, amount_cents: 2_000)
+      mail = described_class.credit_issued(user, credit)
+
+      expect(mail.to).to eq([ user.email ])
+      expect(mail.html_part.decoded).to include("R$ 50,00", "Saldo total de créditos:</strong> R$ 70,00")
+      expect(mail.text_part.decoded).to include("R$ 50,00", "Saldo total de créditos: R$ 70,00")
+    end
+
+    it "informa o crédito removido e o saldo" do
+      mail = described_class.credit_removed(user, clinic, 3_000)
+
+      expect(mail.to).to eq([ user.email ])
+      expect(mail.html_part.decoded).to include("R$ 30,00", "Saldo total de créditos:</strong> R$ 50,00")
+      expect(mail.text_part.decoded).to include("R$ 30,00", "Saldo total de créditos: R$ 50,00")
     end
   end
 
