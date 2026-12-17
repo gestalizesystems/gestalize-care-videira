@@ -69,7 +69,7 @@ class Admin::BookingsController < Admin::BaseController
     booking = @booking_group.bookings.first
     new_av  = current_clinic.availabilities.available.find_by(id: params[:availability_id])
 
-    result = AdminBookingSlotChanger.call(booking: booking, new_availability: new_av)
+    result = AdminBookingSlotChanger.call(booking: booking, new_availability: new_av, by_admin: true)
 
     if result.success?
       notice = if result.value[:charge_created]

@@ -5,9 +5,5 @@ Olá <%= @dentist.name %>,
 Sua reserva foi alterada. Detalhes:
 
 <%= render "booking_mailer/slot_change" %>
-<% if @charge %>
-
-Pagar a diferença: <%= pagamento_url(@charge) %>
-<% end %>
 
 Equipe Videira Clinic

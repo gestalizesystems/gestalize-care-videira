@@ -24,36 +24,59 @@ RSpec.describe AdminBookingSlotChanger, type: :service do
     ActionMailer::Base.deliveries.clear
   end
 
-  # Troca para um turno do preço dado e devolve os textos { e-mail => corpo }.
-  def change_to(price_cents)
+  def change_to(price_cents, **options)
     new_av = create(:availability, clinic: clinic, price_cents: price_cents, date: Date.current + 5.days)
     perform_enqueued_jobs do
-      expect(described_class.call(booking: booking, new_availability: new_av).success?).to be true
+      expect(described_class.call(booking: booking, new_availability: new_av, **options).success?).to be true
     end
+  end
+
+  def pay_difference
+    perform_enqueued_jobs { DifferencePaymentConfirmer.call(payment: group.payments.last) }
+  end
+
+  # Confere que saiu um e-mail para cada um e devolve os corpos em texto.
+  def sent_texts
     mails = ActionMailer::Base.deliveries
-    expect(mails.map(&:subject)).to contain_exactly("Reserva alterada — Videira Clinic", "Reserva alterada — #{dentist.name}")
+    expect(mails.map { |m| [ m.to.first, m.subject ] }).to contain_exactly(
+      [ dentist.email, "Reserva alterada — Videira Clinic" ],
+      [ owner.email, "Reserva alterada — #{dentist.name}" ]
+    )
     mails.each { |m| expect(m.html_part.decoded).to include("Reserva alterada") }
-    mails.to_h { |m| [ m.to.first, m.text_part.decoded ] }
+    mails.map { |m| m.text_part.decoded }
   end
 
   it "avisa cliente e admin quando não há diferença de valor" do
-    texts = change_to(15_000)
-
-    expect(texts.keys).to contain_exactly(dentist.email, owner.email)
-    expect(texts.values).to all(include("Sem diferença de valor."))
+    change_to(15_000)
+    expect(sent_texts).to all(include("Sem diferença de valor."))
   end
 
   it "informa o crédito gerado na troca por turno mais barato" do
-    expect(change_to(10_000).values).to all(include("Crédito gerado: R$ 50,00", "Saldo total de créditos: R$ 50,00"))
+    change_to(10_000)
+    expect(sent_texts).to all(include("Crédito gerado: R$ 50,00", "Saldo total de créditos: R$ 50,00"))
   end
 
-  it "informa o crédito usado e o que falta pagar na troca por turno mais caro" do
-    create(:credit, user: dentist, clinic: clinic, amount_cents: 2_000)
-    texts  = change_to(20_000)
-    charge = group.payments.last
+  it "avisa na hora quando os créditos cobrem toda a diferença" do
+    create(:credit, user: dentist, clinic: clinic, amount_cents: 8_000)
+    change_to(20_000)
+    expect(sent_texts).to all(include("Diferença paga com créditos: R$ 50,00", "Saldo total de créditos: R$ 30,00"))
+  end
 
-    expect(texts.values).to all(include("Diferença paga com créditos: R$ 20,00", "Diferença a pagar: R$ 30,00"))
-    expect(texts[dentist.email]).to include("/#{charge.id}")
-    expect(texts[owner.email]).not_to include(charge.id)
+  it "só avisa depois do pagamento quando o cliente paga a diferença" do
+    create(:credit, user: dentist, clinic: clinic, amount_cents: 2_000)
+    change_to(20_000)
+    expect(ActionMailer::Base.deliveries).to be_empty
+
+    pay_difference
+    expect(sent_texts).to all(include("Diferença paga com créditos: R$ 20,00", "Diferença paga: R$ 30,00"))
+  end
+
+  it "na troca feita pelo admin, avisa na hora e de novo após o pagamento" do
+    change_to(20_000, by_admin: true)
+    expect(sent_texts).to all(include("Diferença a pagar no site: R$ 50,00"))
+
+    ActionMailer::Base.deliveries.clear
+    pay_difference
+    expect(sent_texts).to all(include("Diferença paga: R$ 50,00"))
   end
 end

@@ -12,6 +12,7 @@ class DifferencePaymentConfirmer < ApplicationService
       attach_extras_to_group! if @payment.extras.present?
     end
     BookingMailer.admin_extras_notification(@payment).deliver_later if @payment.extras.present?
+    SlotChangeNotifier.call(details: @payment.slot_change, charge: @payment) if @payment.slot_change.present?
     success(@payment)
   rescue ActiveRecord::RecordInvalid => e
     log_error("payment=#{@payment&.id} error=#{e.message}")

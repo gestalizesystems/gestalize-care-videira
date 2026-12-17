@@ -21,7 +21,7 @@
 <p><strong>Diferença paga com créditos:</strong> R$ <%= money(@credit_used_cents) %></p>
 <% end %>
 <% if @charge %>
-<p><strong>Diferença a pagar:</strong> R$ <%= money(@charge.amount_cents) %></p>
+<p><strong><%= @charge.paid? ? "Diferença paga" : "Diferença a pagar no site" %>:</strong> R$ <%= money(@charge.amount_cents) %></p>
 <% end %>
 <% if @credit_generated_cents.positive? %>
 <p><strong>Crédito gerado:</strong> R$ <%= money(@credit_generated_cents) %></p>

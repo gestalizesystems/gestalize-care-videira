@@ -1,7 +1,8 @@
 class AdminBookingSlotChanger < ApplicationService
-  def initialize(booking:, new_availability:)
-    @booking = booking
-    @new_av  = new_availability
+  def initialize(booking:, new_availability:, by_admin: false)
+    @booking  = booking
+    @new_av   = new_availability
+    @by_admin = by_admin
   end
 
   def call
@@ -45,6 +46,16 @@ class AdminBookingSlotChanger < ApplicationService
       end
     end
 
+    slot_change = {
+      booking_id:             @booking.id,
+      old_availability_id:    old_av&.id,
+      new_availability_id:    @new_av.id,
+      old_price_cents:        old_price,
+      new_price_cents:        @new_av.price_cents,
+      credit_used_cents:      credit_to_consume,
+      credit_generated_cents: [ -diff, 0 ].max
+    }
+
     ActiveRecord::Base.transaction do
       @new_av.update!(status: "booked")
       old_av&.update!(status: "available")
@@ -62,7 +73,7 @@ class AdminBookingSlotChanger < ApplicationService
         )
       end
 
-      charge = group.payments.create!(**difference_attrs) if difference_attrs
+      charge = group.payments.create!(**difference_attrs, slot_change: slot_change) if difference_attrs
 
       extras_total   = Array(group.extras).sum { |e| e["price_cents"].to_i * e["quantity"].to_i }
       bookings_total = group.bookings.sum(:price_cents)
@@ -71,17 +82,8 @@ class AdminBookingSlotChanger < ApplicationService
     end
 
     GoogleCalendarSyncJob.perform_later("update_slot", @booking.id)
-    changes = {
-      old_availability:       old_av,
-      new_availability:       @new_av,
-      old_price_cents:        old_price,
-      new_price_cents:        @new_av.price_cents,
-      credit_used_cents:      credit_to_consume,
-      credit_generated_cents: [ -diff, 0 ].max,
-      charge:                 charge
-    }
-    BookingMailer.slot_change(@booking, **changes).deliver_later
-    BookingMailer.admin_slot_change_notification(@booking, **changes).deliver_later
+    # Com cobrança, o aviso sai no DifferencePaymentConfirmer, depois do pagamento.
+    SlotChangeNotifier.call(details: slot_change, charge: charge) if charge.nil? || @by_admin
     success({ group: group, charge_created: difference_attrs.present? })
   rescue ActiveRecord::RecordInvalid => e
     log_error(e.message)
