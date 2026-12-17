@@ -64,6 +64,7 @@ USER 1000:1000
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
-# Start the server by default, this can be overwritten at runtime
+# Migrations + seed + Sidekiq + Puma num único serviço (ver bin/railway-start.sh).
+# O Railway usa este CMD: não há start command no painel nem railway.toml.
 EXPOSE 3000
-CMD ["./bin/rails", "server"]
+CMD ["bash", "bin/railway-start.sh"]
