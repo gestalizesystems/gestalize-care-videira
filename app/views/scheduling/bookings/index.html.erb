@@ -90,7 +90,7 @@
                 <%= l(current.date, format: "%d/%m") %> · <%= current.starts_at.strftime("%H:%M") %>–<%= current.ends_at.strftime("%H:%M") %>
               </p>
             </div>
-            <% effective_current = current.avulsa? || current.diaria? ? current.price_cents : [ current.price_cents - discount_per_slot, 0 ].max %>
+            <% effective_current = current.avulsa? || current.diaria? ? b.price_cents : [ b.price_cents - discount_per_slot, 0 ].max %>
             <span class="text-sm font-medium shrink-0" style="color:#5D4037">R$ <%= money(effective_current) %></span>
           </div>
 
@@ -102,8 +102,13 @@
               </p>
             <% end %>
             <p class="text-xs mb-4" style="color:#8D6E63">
-              Diferença a menos vira crédito na sua carteira; a mais é abatida do seu crédito (recarregável na carteira).
+              Diferença a menos vira crédito na sua carteira; a mais é abatida do seu crédito e o restante é pago no site. A alteração só vale após o pagamento.
             </p>
+
+            <% group.payments.select { |p| p.pending? && p.slot_change? && p.slot_change["booking_id"] == b.id }.each do |p| %>
+              <%= link_to "Concluir alteração em andamento · R$ #{money(p.amount_cents)} →", pagamento_path(p),
+                    class: "btn-cta mb-4", data: { turbo: false } %>
+            <% end %>
 
             <p class="label">Alterar para um turno disponível</p>
             <% slots = @available_slots.reject { |s| s.id == current.id } %>

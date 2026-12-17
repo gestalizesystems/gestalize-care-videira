@@ -32,6 +32,19 @@ class BookingGroup < ApplicationRecord
     Array(extras).sum { |e| e["price_cents"].to_i * e["quantity"].to_i }
   end
 
+  def recalculate_totals!
+    total = bookings.sum(:price_cents) + extras_total_cents
+    update!(subtotal_cents: total, total_cents: total - discount_cents.to_i)
+  end
+
+  # Desfaz trocas de turno que aguardavam pagamento (todas ou as de um booking).
+  def release_pending_slot_changes!(booking: nil)
+    payments.where(status: "pending").where.not(slot_change: nil).each do |payment|
+      next if booking && payment.slot_change["booking_id"] != booking.id
+      payment.release_slot_change!(status: "cancelled")
+    end
+  end
+
   def expire!
     return unless pending?
     release_bookings!(final_status: "expired")
@@ -59,6 +72,7 @@ class BookingGroup < ApplicationRecord
   def release_bookings!(final_status:)
     was_pending = pending?
     transaction do
+      release_pending_slot_changes!
       update!(status: final_status)
       bookings.each do |b|
         b.update!(status: "cancelled")

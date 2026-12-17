@@ -138,10 +138,10 @@
               <%= l(current.date, format: "%d/%m") %> · <%= current.starts_at.strftime("%H:%M") %>–<%= current.ends_at.strftime("%H:%M") %>
             </p>
           </div>
-          <span class="text-sm font-medium shrink-0" style="color:#5D4037">R$ <%= money(current.price_cents) %></span>
+          <span class="text-sm font-medium shrink-0" style="color:#5D4037">R$ <%= money(group.bookings.first.price_cents) %></span>
         </div>
         <p class="text-xs mb-4" style="color:#8D6E63">
-          Diferença a menos vira crédito; a mais é abatida do crédito do cliente (recarregável na carteira).
+          Se o novo turno for mais barato, a diferença vira crédito para o cliente. Se for mais caro, nada é cobrado.
         </p>
 
         <p class="label">Alterar para um turno disponível</p>

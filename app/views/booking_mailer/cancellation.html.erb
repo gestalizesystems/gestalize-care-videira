@@ -2,11 +2,26 @@
 
 <p>Olá <%= @dentist.name %>,</p>
 
-<p>Sua reserva foi cancelada conforme solicitação.</p>
+<p>Sua reserva foi cancelada. Detalhes:</p>
 
-<% if @group.payment&.paid? %>
-  <p>Um crédito de <strong>R$ <%= "%.2f" % (@group.payment.amount_cents / 100.0) %></strong>
-     foi adicionado à sua conta para uso em uma próxima reserva.</p>
+<ul>
+  <% @group.bookings.includes(:availability).each do |b| %>
+    <li>
+      <%= b.availability.label %> —
+      <%= l(b.availability.date, format: :default) %>,
+      <%= b.availability.starts_at.strftime("%H:%M") %>–<%= b.availability.ends_at.strftime("%H:%M") %>
+    </li>
+  <% end %>
+</ul>
+
+<% if @credit %>
+<p><strong>Crédito gerado:</strong> R$ <%= money(@credit.amount_cents) %></p>
+<% end %>
+
+<p><strong>Saldo total de créditos:</strong> R$ <%= money(@balance_cents) %></p>
+
+<% if @balance_cents.positive? %>
+<p>Você pode usar seus créditos na próxima reserva.</p>
 <% end %>
 
 <p>Equipe Videira Clinic</p>

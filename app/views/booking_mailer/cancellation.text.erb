@@ -2,10 +2,19 @@ Reserva cancelada
 
 Olá <%= @dentist.name %>,
 
-Sua reserva foi cancelada conforme solicitação.
+Sua reserva foi cancelada. Detalhes:
 
-<% if @group.payment&.paid? %>
-Um crédito de R$ <%= "%.2f" % (@group.payment.amount_cents / 100.0) %> foi adicionado à sua conta para uso em uma próxima reserva.
+<% @group.bookings.includes(:availability).each do |b| %>
+- <%= b.availability.label %> — <%= l(b.availability.date, format: :default) %>, <%= b.availability.starts_at.strftime("%H:%M") %>–<%= b.availability.ends_at.strftime("%H:%M") %>
+<% end %>
+
+<% if @credit %>
+Crédito gerado: R$ <%= money(@credit.amount_cents) %>
+<% end %>
+Saldo total de créditos: R$ <%= money(@balance_cents) %>
+<% if @balance_cents.positive? %>
+
+Você pode usar seus créditos na próxima reserva.
 <% end %>
 
 Equipe Videira Clinic

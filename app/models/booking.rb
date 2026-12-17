@@ -20,6 +20,17 @@ class Booking < ApplicationRecord
   # Ao cancelar um turno que já tinha evento na agenda, remove o evento.
   after_update_commit :remove_google_calendar_event
 
+  # Efetiva a troca de turno: ocupa o novo, libera o atual e refaz os totais.
+  def move_to!(new_availability, price_cents:)
+    old_availability = availability
+    transaction do
+      new_availability.update!(status: "booked")
+      old_availability&.update!(status: "available")
+      update!(availability: new_availability, price_cents: price_cents)
+      booking_group.recalculate_totals!
+    end
+  end
+
   private
 
   def remove_google_calendar_event

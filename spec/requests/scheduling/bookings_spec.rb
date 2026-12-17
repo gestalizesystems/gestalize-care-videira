@@ -58,6 +58,36 @@ RSpec.describe "Scheduling::Bookings", type: :request do
     end
   end
 
+  describe "alteração de turno com diferença a pagar" do
+    let(:current_av) { create(:availability, :booked, clinic: clinic, date: 10.days.from_now.to_date) }
+    let(:pricier_av) { create(:availability, clinic: clinic, date: 11.days.from_now.to_date, price_cents: 20_000) }
+    let(:group)      { create(:booking_group, :confirmed, clinic: clinic, dentist: dentist) }
+    let!(:booking)   { create(:booking, :confirmed, clinic: clinic, booking_group: group, availability: current_av, dentist: dentist) }
+
+    before do
+      allow(InfinitePay::DifferenceCheckoutCreator).to receive(:call).and_return(checkout_result)
+      patch alterar_reserva_path(booking), params: { availability_id: pricier_av.id }
+    end
+
+    it "leva ao pagamento, mostra a alteração em andamento e permite desistir" do
+      payment = group.payments.last
+      expect(response).to redirect_to(pagamento_path(payment))
+
+      get pagamento_path(payment)
+      expect(response.body).to include("Desistir da alteração")
+      get reservas_path
+      expect(response.body).to include("Concluir alteração em andamento")
+
+      post cancelar_pagamento_path(payment)
+      expect(response).to redirect_to(reservas_path)
+      expect(booking.reload.availability_id).to eq(current_av.id)
+      expect(pricier_av.reload).to be_available
+
+      get pagamento_path(payment)
+      expect(response.body).to include("Sua reserva original continua valendo")
+    end
+  end
+
   describe "PATCH /reservas/:id/cancelar" do
     let(:future_av) { create(:availability, clinic: clinic, date: 10.days.from_now.to_date, starts_at: "10:00", ends_at: "11:00") }
     let(:group)     { create(:booking_group, clinic: clinic, dentist: dentist, status: "confirmed") }

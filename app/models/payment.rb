@@ -26,6 +26,30 @@ class Payment < ApplicationRecord
   scope :pending,  -> { where(status: "pending") }
   scope :expired_unpaid, -> { pending.where("expires_at < ?", Time.current) }
 
+  # Pagamento da diferença de uma troca de turno (a troca só vale depois de pago).
+  def slot_change?
+    slot_change.present?
+  end
+
+  # Diferença paga depois que a troca já havia sido desfeita: virou crédito.
+  def slot_change_converted_to_credit?
+    slot_change? && slot_change["converted_to_credit"] == true
+  end
+
+  # Desfaz a retenção: libera o novo turno e devolve os créditos separados.
+  def release_slot_change!(status:)
+    with_lock do
+      next unless pending? && slot_change?
+
+      update!(status: status)
+      held = Availability.find_by(id: slot_change["new_availability_id"])
+      held.update!(status: "available") if held&.booked?
+      Credit.where(id: slot_change["credit_ids"]).each do |credit|
+        credit.update!(used_at: nil, used_on_booking_group: nil)
+      end
+    end
+  end
+
   def expired?
     expires_at.present? && expires_at < Time.current
   end

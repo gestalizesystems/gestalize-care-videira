@@ -1,0 +1,32 @@
+<p>
+  <strong>Turno anterior:</strong><br>
+  <%= @old_av.label %> —
+  <%= l(@old_av.date, format: :default) %>,
+  <%= @old_av.starts_at.strftime("%H:%M") %>–<%= @old_av.ends_at.strftime("%H:%M") %>
+  <% if @old_price_cents %>(R$ <%= money(@old_price_cents) %>)<% end %>
+</p>
+
+<p>
+  <strong>Novo turno:</strong><br>
+  <%= @new_av.label %> —
+  <%= l(@new_av.date, format: :default) %>,
+  <%= @new_av.starts_at.strftime("%H:%M") %>–<%= @new_av.ends_at.strftime("%H:%M") %>
+  <% if @new_price_cents %>(R$ <%= money(@new_price_cents) %>)<% end %>
+</p>
+
+<% if @new_price_cents.nil? %>
+<%# Troca do admin para turno mais caro: sem cobrança e sem menção a valores. %>
+<% elsif @new_price_cents == @old_price_cents %>
+<p><strong>Sem diferença de valor.</strong></p>
+<% else %>
+<% if @credit_used_cents.positive? %>
+<p><strong>Diferença paga com créditos:</strong> R$ <%= money(@credit_used_cents) %></p>
+<% end %>
+<% if @charge %>
+<p><strong>Diferença paga:</strong> R$ <%= money(@charge.amount_cents) %></p>
+<% end %>
+<% if @credit_generated_cents.positive? %>
+<p><strong>Crédito gerado:</strong> R$ <%= money(@credit_generated_cents) %></p>
+<% end %>
+<p><strong>Saldo total de créditos:</strong> R$ <%= money(@balance_cents) %></p>
+<% end %>

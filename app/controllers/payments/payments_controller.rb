@@ -49,6 +49,11 @@ class Payments::PaymentsController < ApplicationController
     @payment = policy_scope(Payment).find(params[:id])
     authorize @payment, :show?
 
+    if @payment.slot_change? && @payment.pending?
+      @payment.release_slot_change!(status: "cancelled")
+      return redirect_to reservas_path, notice: "Alteração cancelada. Sua reserva original continua valendo."
+    end
+
     group = @payment.booking_group
     return redirect_to pagamento_path(@payment), alert: "Pagamento já processado." unless group.pending?
 
@@ -97,7 +102,9 @@ class Payments::PaymentsController < ApplicationController
       end
     end
 
-    if payment.paid?
+    if payment.slot_change_converted_to_credit?
+      redirect_to reserva_path(group), notice: "O prazo da alteração expirou. O valor pago virou crédito na sua carteira."
+    elsif payment.paid?
       redirect_to reserva_path(group), notice: "Diferença paga! Reserva atualizada. 🎉"
     else
       redirect_to reserva_path(group), notice: "Pagamento em processamento. Atualizamos assim que confirmar."

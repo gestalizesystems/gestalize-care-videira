@@ -69,15 +69,10 @@ class Admin::BookingsController < Admin::BaseController
     booking = @booking_group.bookings.first
     new_av  = current_clinic.availabilities.available.find_by(id: params[:availability_id])
 
-    result = AdminBookingSlotChanger.call(booking: booking, new_availability: new_av)
+    result = AdminBookingSlotChanger.call(booking: booking, new_availability: new_av, by_admin: true)
 
     if result.success?
-      notice = if result.value[:charge_created]
-        "Turno alterado. Cobrança da diferença gerada — o cliente deve pagar na reserva."
-      else
-        "Turno alterado com sucesso."
-      end
-      redirect_to admin_bookings_path(date: new_av.date), notice: notice
+      redirect_to admin_bookings_path(date: new_av.date), notice: "Turno alterado com sucesso."
     else
       redirect_to admin_bookings_path, alert: result.error
     end
@@ -90,7 +85,9 @@ class Admin::BookingsController < Admin::BaseController
 
     @booking_group.cancel!
     # Reembolso como crédito (CreditIssuer só emite se o pagamento estava pago)
-    CreditIssuer.call(booking_group: @booking_group, reason: "Cancelamento pelo administrador")
+    credit = CreditIssuer.call(booking_group: @booking_group, reason: "Cancelamento pelo administrador").value
+    BookingMailer.cancellation(@booking_group, credit).deliver_later
+    BookingMailer.admin_cancellation_notification(@booking_group, credit).deliver_later
 
     redirect_to admin_booking_path(@booking_group), notice: "Reserva cancelada. Crédito gerado para o cliente, se aplicável."
   rescue => e

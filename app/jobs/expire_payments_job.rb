@@ -5,9 +5,13 @@ class ExpirePaymentsJob < ApplicationJob
     Payment.expired_unpaid.includes(:booking_group).find_each do |payment|
       next if payment.booking_group.expired?
 
-      ActiveRecord::Base.transaction do
-        payment.update!(status: "expired")
-        payment.booking_group.expire!
+      if payment.slot_change?
+        payment.release_slot_change!(status: "expired") # a reserva original continua valendo
+      else
+        ActiveRecord::Base.transaction do
+          payment.update!(status: "expired")
+          payment.booking_group.expire!
+        end
       end
 
       broadcast_expired(payment.reload)
