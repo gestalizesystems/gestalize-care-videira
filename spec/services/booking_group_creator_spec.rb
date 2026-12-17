@@ -81,6 +81,25 @@ RSpec.describe BookingGroupCreator, type: :service do
       end
     end
 
+    context "when fully paid with credits" do
+      before { Credit.create!(user: patient, clinic: clinic, amount_cents: av1.price_cents, reason: "Teste") }
+
+      it "envia a confirmação ao dentista" do
+        expect {
+          result = BookingGroupCreator.call(user: patient, availability_ids: [ av1.id ])
+          expect(result.value).to be_confirmed
+        }.to have_enqueued_mail(BookingMailer, :confirmation).once
+      end
+    end
+
+    context "when payment is still pending" do
+      it "não envia a confirmação antes do pagamento" do
+        expect {
+          BookingGroupCreator.call(user: patient, availability_ids: [ av1.id ])
+        }.not_to have_enqueued_mail(BookingMailer, :confirmation)
+      end
+    end
+
     context "with a discount rule applicable" do
       before { create(:discount_rule, clinic: clinic, min_slots: 2, discount_cents: 1_500) }
 
