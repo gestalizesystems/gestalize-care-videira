@@ -44,7 +44,7 @@
     <p class="text-2xl font-medium text-vdc-success">R$ <%= money(@monthly_revenue) %></p>
   </div>
 
-  <%# ── Gráfico: barras empilhadas (turnos/insumos/crédito) ──────────────────── %>
+  <%# ── Gráfico: barras empilhadas (turnos/insumos/serviços/crédito) ──────────────────── %>
   <div class="card-sm col-span-2">
     <p class="text-xs mb-2 text-vdc-secondary">Receita — últimos 6 meses</p>
 
@@ -52,6 +52,7 @@
     <div class="flex items-center gap-4 mb-3 text-[11px]" style="color:#5D4037">
       <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#5D4037"></span>Turnos</span>
       <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#8D6E63"></span>Insumos</span>
+      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#A1887F"></span>Serviços</span>
       <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#C9B8A8"></span>Crédito</span>
     </div>
 
@@ -69,13 +70,16 @@
           <% total_h = [((total.to_f / max_total) * chart_h).round, 3].max %>
           <% t_h = ((m[:turnos].to_f / total) * total_h).round %>
           <% i_h = ((m[:insumos].to_f / total) * total_h).round %>
-          <% c_h = total_h - t_h - i_h %>
+          <% s_h = ((m[:servicos].to_f / total) * total_h).round %>
+          <% c_h = total_h - t_h - i_h - s_h %>
           <% base = top_pad + chart_h %>
           <a href="<%= admin_root_path %>?month=<%= m[:month].strftime('%Y-%m') %>" style="cursor:pointer">
             <%# turnos (base) %>
             <% if t_h.positive? %><rect x="<%= x %>" y="<%= base - t_h %>" width="<%= bar_w %>" height="<%= t_h %>" fill="#5D4037"/><% end %>
             <%# insumos %>
             <% if i_h.positive? %><rect x="<%= x %>" y="<%= base - t_h - i_h %>" width="<%= bar_w %>" height="<%= i_h %>" fill="#8D6E63"/><% end %>
+            <%# serviços %>
+            <% if s_h.positive? %><rect x="<%= x %>" y="<%= base - t_h - i_h - s_h %>" width="<%= bar_w %>" height="<%= s_h %>" fill="#A1887F"/><% end %>
             <%# crédito (topo, cantos arredondados) %>
             <% if c_h.positive? %><rect x="<%= x %>" y="<%= base - total_h %>" width="<%= bar_w %>" height="<%= c_h %>" fill="#C9B8A8" rx="3"/><% end %>
             <%# etiqueta total na ponta %>
@@ -221,6 +225,7 @@
             <option value="">Selecione…</option>
             <option value="turno">Turno</option>
             <option value="insumo">Insumos</option>
+            <option value="servico">Serviço</option>
           </select>
         </div>
       </div>
@@ -249,6 +254,12 @@
             <p class="text-xs" style="color:#8D6E63">Insumos:</p>
             <% row[:insumos].each do |i| %>
               <p class="text-xs" style="color:#8D6E63"><%= i %></p>
+            <% end %>
+          <% end %>
+          <% if row[:servicos].present? %>
+            <p class="text-xs" style="color:#8D6E63">Serviços:</p>
+            <% row[:servicos].each do |s| %>
+              <p class="text-xs" style="color:#8D6E63"><%= s %></p>
             <% end %>
           <% end %>
           <% if row[:credits_cents].positive? %>

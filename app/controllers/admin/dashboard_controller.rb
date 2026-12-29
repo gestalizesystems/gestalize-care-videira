@@ -20,11 +20,12 @@ class Admin::DashboardController < Admin::BaseController
     @credits_by_month = credits_by_month(clinic)
 
     turnos, insumos          = @revenue_by_month.fetch(@month, [ 0, 0 ])
-    manual_turnos, manual_insumos = @manual_by_month.fetch(@month, [ 0, 0 ])
-    @monthly_turnos  = turnos + manual_turnos
-    @monthly_insumos = insumos + manual_insumos
-    @monthly_credits = @credits_by_month.fetch(@month, 0)
-    @monthly_revenue = @monthly_turnos + @monthly_insumos + @monthly_credits
+    manual_turnos, manual_insumos, manual_servicos = @manual_by_month.fetch(@month, [ 0, 0, 0 ])
+    @monthly_turnos   = turnos + manual_turnos
+    @monthly_insumos  = insumos + manual_insumos
+    @monthly_servicos = manual_servicos # serviços só existem como lançamento manual
+    @monthly_credits  = @credits_by_month.fetch(@month, 0)
+    @monthly_revenue  = @monthly_turnos + @monthly_insumos + @monthly_servicos + @monthly_credits
 
     @available_months = months_with_history(clinic)
     @monthly_series   = build_monthly_series(clinic, months: 6)
@@ -138,11 +139,11 @@ class Admin::DashboardController < Admin::BaseController
     end
   end
 
-  # { mês(Date) => [turnos_cents, insumos_cents] } — lançamentos manuais do admin.
+  # { mês(Date) => [turnos_cents, insumos_cents, servicos_cents] } — lançamentos manuais do admin.
   def manual_revenue_by_month(clinic)
-    acc = Hash.new { |h, k| h[k] = [ 0, 0 ] }
+    acc = Hash.new { |h, k| h[k] = [ 0, 0, 0 ] }
     ManualRevenueEntry.where(clinic: clinic).find_each do |e|
-      idx = e.category == "turno" ? 0 : 1
+      idx = { "turno" => 0, "insumo" => 1, "servico" => 2 }.fetch(e.category)
       acc[e.month][idx] += e.amount_cents
     end
     acc
@@ -217,7 +218,7 @@ class Admin::DashboardController < Admin::BaseController
   # manuais). Os valores em cents vêm de revenue_entries/credits_by_month/
   # ManualRevenueEntry — a soma bate exatamente com @monthly_revenue.
   def monthly_summary_by_client(clinic, month)
-    per_client = Hash.new { |h, k| h[k] = { name: nil, turnos_cents: 0, insumos_cents: 0, credits_cents: 0, turnos: [], insumos: [] } }
+    per_client = Hash.new { |h, k| h[k] = { name: nil, turnos_cents: 0, insumos_cents: 0, servicos_cents: 0, credits_cents: 0, turnos: [], insumos: [], servicos: [] } }
 
     revenue_entries(clinic).each do |e|
       next unless e[:month] == month
@@ -245,13 +246,9 @@ class Admin::DashboardController < Admin::BaseController
     ManualRevenueEntry.for_month(month).where(clinic: clinic).includes(:client).each do |e|
       entry = per_client[e.client_id]
       entry[:name] ||= e.client.name
-      if e.category == "turno"
-        entry[:turnos_cents] += e.amount_cents
-        entry[:turnos] << "Lançamento manual"
-      else
-        entry[:insumos_cents] += e.amount_cents
-        entry[:insumos] << "Lançamento manual"
-      end
+      key = { "turno" => :turnos, "insumo" => :insumos, "servico" => :servicos }.fetch(e.category)
+      entry[:"#{key}_cents"] += e.amount_cents
+      entry[key] << "Lançamento manual"
     end
 
     available_real_credits(clinic).where(created_at: month.all_month)
@@ -264,7 +261,7 @@ class Admin::DashboardController < Admin::BaseController
     return [] if per_client.empty?
 
     per_client.values
-      .map { |v| v.merge(total_cents: v[:turnos_cents] + v[:insumos_cents] + v[:credits_cents]) }
+      .map { |v| v.merge(total_cents: v[:turnos_cents] + v[:insumos_cents] + v[:servicos_cents] + v[:credits_cents]) }
       .select { |v| v[:total_cents].positive? }
       .sort_by { |v| -v[:total_cents] }
   end
@@ -292,9 +289,9 @@ class Admin::DashboardController < Admin::BaseController
     today = Date.current
     (0...months).map { |i| (today << i).beginning_of_month }.reverse.map do |start|
       t, i   = @revenue_by_month.fetch(start, [ 0, 0 ])
-      mt, mi = @manual_by_month.fetch(start, [ 0, 0 ])
-      cr     = @credits_by_month.fetch(start, 0)
-      { month: start, turnos: t + mt, insumos: i + mi, credito: cr, total: t + mt + i + mi + cr }
+      mt, mi, ms = @manual_by_month.fetch(start, [ 0, 0, 0 ])
+      cr         = @credits_by_month.fetch(start, 0)
+      { month: start, turnos: t + mt, insumos: i + mi, servicos: ms, credito: cr, total: t + mt + i + mi + ms + cr }
     end
   end
 end

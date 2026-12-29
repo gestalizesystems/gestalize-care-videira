@@ -9,8 +9,12 @@ class ManualRevenueEntry < ApplicationRecord
   belongs_to :created_by, class_name: "User"
 
   validates :amount_cents, presence: true, numericality: { greater_than: 0 }
-  validates :category, inclusion: { in: %w[turno insumo] }
+  CATEGORIES = { "turno" => "Turno", "insumo" => "Insumos", "servico" => "Serviço" }.freeze
+
+  validates :category, inclusion: { in: CATEGORIES.keys }
   validates :month, presence: true
+
+  def category_label = CATEGORIES.fetch(category, category)
 
   scope :for_month, ->(month) { where(month: month.beginning_of_month) }
 end

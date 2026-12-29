@@ -179,7 +179,7 @@
                   <%= l(item.created_at.to_date, format: "%A, %-d de %B") %>
                 </p>
                 <p class="text-xs" style="color: #8D6E63">
-                  Lançamento manual — <%= item.category == "turno" ? "Turno" : "Insumos" %>
+                  Lançamento manual — <%= item.category_label %>
                 </p>
               </div>
               <span class="text-sm font-medium shrink-0" style="color: #5D4037">R$ <%= money(item.amount_cents) %></span>
