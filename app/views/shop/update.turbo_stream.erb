@@ -1,0 +1,9 @@
+<% extra = Extra.find_by(id: params[:extra_key]) %>
+<% if extra %>
+  <%= turbo_stream.replace "shop-extra-#{extra.id}" do %>
+    <%= render "shop/extra_stepper", extra: extra, qty: Hash(session[:cart_extras])[extra.id].to_i %>
+  <% end %>
+<% end %>
+<%= turbo_stream.replace "shop-cart-badge" do %>
+  <%= render "shop/cart_badge" %>
+<% end %>

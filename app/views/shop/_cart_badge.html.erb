@@ -1,0 +1,9 @@
+<% cart_count = Array(session[:cart_ids]).size + Array(session[:cart_extras]&.values).sum(&:to_i) %>
+<span id="shop-cart-badge">
+  <% if cart_count > 0 %>
+    <span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full text-white text-[10px] font-medium flex items-center justify-center"
+          style="background-color: #5D4037">
+      <%= cart_count %>
+    </span>
+  <% end %>
+</span>

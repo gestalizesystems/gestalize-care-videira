@@ -1,0 +1,40 @@
+<%# Contador do insumo: "+" quando não está no carrinho; "−  2  +" quando está. %>
+<div id="shop-extra-<%= extra.id %>" class="shrink-0">
+  <% if qty.positive? %>
+    <div class="flex items-center gap-1 rounded-full border p-0.5" style="border-color: #5D4037">
+      <%= button_to remove_extra_from_carrinho_path(extra_key: extra.id, source: "shop"),
+            method: :delete, data: { turbo_stream: true },
+            class: "w-8 h-8 rounded-full flex items-center justify-center cursor-pointer",
+            style: "color: #5D4037; background: transparent",
+            aria: { label: "Remover um #{extra.name}" } do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+             stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/>
+        </svg>
+      <% end %>
+      <span class="w-6 text-center text-sm font-medium tabular-nums" style="color: #3E2723"
+            aria-label="Quantidade de <%= extra.name %>"><%= qty %></span>
+      <%= button_to add_extra_to_carrinho_path(extra_key: extra.id, source: "shop"),
+            method: :post, data: { turbo_stream: true },
+            class: "w-8 h-8 rounded-full flex items-center justify-center cursor-pointer",
+            style: "background-color: #5D4037; color: #ffffff",
+            aria: { label: "Adicionar mais um #{extra.name}" } do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+             stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+      <% end %>
+    </div>
+  <% else %>
+    <%= button_to add_extra_to_carrinho_path(extra_key: extra.id, source: "shop"),
+          method: :post, data: { turbo_stream: true },
+          class: "w-9 h-9 rounded-full flex items-center justify-center cursor-pointer",
+          style: "background-color: #5D4037; color: #ffffff",
+          aria: { label: "Adicionar #{extra.name}" } do %>
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+           stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+      </svg>
+    <% end %>
+  <% end %>
+</div>
