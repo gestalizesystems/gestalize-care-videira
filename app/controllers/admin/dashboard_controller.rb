@@ -35,6 +35,8 @@ class Admin::DashboardController < Admin::BaseController
     @credit_balances_by_client = credit_balances_by_client(clinic)
     @monthly_extras_purchases  = monthly_extras_purchases(clinic, @month)
     @monthly_turnos_by_client  = monthly_turnos_by_client(clinic, @month)
+    @monthly_servicos_entries  = ManualRevenueEntry.for_month(@month).where(clinic: clinic, category: "servico")
+                                                   .includes(:client, :created_by).order(created_at: :desc)
     @monthly_summary_by_client = monthly_summary_by_client(clinic, @month)
 
     # Lista para o autocomplete de cliente no formulário "Adicionar receita".

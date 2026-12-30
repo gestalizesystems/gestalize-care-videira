@@ -24,9 +24,10 @@
     <p class="text-xs mb-1 text-vdc-secondary">Créditos totais</p>
     <p class="text-2xl font-medium text-vdc-primary">R$ <%= money(@total_credits) %></p>
   </div>
-  <div class="card-sm">
-    <p class="text-xs mb-1 text-vdc-secondary">Créditos do mês</p>
-    <p class="text-2xl font-medium text-vdc-success">R$ <%= money(@monthly_credits) %></p>
+  <div class="card-sm cursor-pointer hover:shadow-md transition-all active:scale-[0.98]"
+       onclick="<%= open_modal('monthly-servicos-modal') %>">
+    <p class="text-xs mb-1 text-vdc-secondary">Receita de serviços do mês</p>
+    <p class="text-2xl font-medium text-vdc-success">R$ <%= money(@monthly_servicos) %></p>
   </div>
   <div class="card-sm cursor-pointer hover:shadow-md transition-all active:scale-[0.98]"
        onclick="<%= open_modal('monthly-turnos-modal') %>">
@@ -151,6 +152,25 @@
           <% row[:items].each do |item| %>
             <p class="text-xs" style="color:#8D6E63"><%= item %></p>
           <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
+
+<%# ── Modal: Receita de serviços do mês ───────────────────────────────────── %>
+<%= render layout: "shared/modal", locals: { id: "monthly-servicos-modal", title: "Serviços do mês — #{l(@month, format: '%B de %Y').capitalize}", closable: true } do %>
+  <% if @monthly_servicos_entries.empty? %>
+    <p class="text-sm text-center py-6" style="color:#8D6E63">Nenhum serviço registrado neste mês.</p>
+  <% else %>
+    <div class="flex flex-col gap-2 max-h-96 overflow-y-auto">
+      <% @monthly_servicos_entries.each do |entry| %>
+        <div class="rounded-2xl p-3 border" style="border-color:#E0E0E0">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-sm font-medium min-w-0 break-words" style="color:#3E2723"><%= entry.client.name %></span>
+            <span class="text-sm font-medium shrink-0 whitespace-nowrap" style="color:#5D4037">R$ <%= money(entry.amount_cents) %></span>
+          </div>
+          <p class="text-xs" style="color:#8D6E63">Lançado em <%= l(entry.created_at.to_date, format: "%d/%m") %> por <%= entry.created_by.name %></p>
         </div>
       <% end %>
     </div>
