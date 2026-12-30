@@ -42,7 +42,7 @@ class Scheduling::CartsController < ApplicationController
 
     @cart_availabilities = cart_availabilities
     respond_to do |format|
-      format.turbo_stream { render :extras_update }
+      format.turbo_stream { render extras_stream_template }
       format.html do
         flash[:notice] = "#{extra.name} adicionado ao carrinho." if extra
         redirect_back(fallback_location: carrinho_path)
@@ -61,7 +61,7 @@ class Scheduling::CartsController < ApplicationController
 
     @cart_availabilities = cart_availabilities
     respond_to do |format|
-      format.turbo_stream { render :extras_update }
+      format.turbo_stream { render extras_stream_template }
       format.html { redirect_back(fallback_location: carrinho_path) }
     end
   end
@@ -95,6 +95,11 @@ class Scheduling::CartsController < ApplicationController
   end
 
   private
+
+  # O Videira Shop atualiza só o contador do item e o ícone do carrinho.
+  def extras_stream_template
+    params[:source] == "shop" ? "shop/update" : :extras_update
+  end
 
   # Reservas confirmadas do cliente que têm ao menos um turno futuro (para
   # vincular insumos comprados sem turno no carrinho).

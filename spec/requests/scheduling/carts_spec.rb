@@ -34,6 +34,28 @@ RSpec.describe "Scheduling::Carts", type: :request do
     end
   end
 
+  describe "contador do Videira Shop" do
+    let(:extra) { Extra.create!(clinic: clinic, name: "Luva PP", price_cents: 200) }
+    let(:stream) { { "Accept" => "text/vnd.turbo-stream.html" } }
+
+    it "mostra a quantidade e volta ao botão de adicionar ao zerar" do
+      2.times { post add_extra_to_carrinho_path(extra_key: extra.id, source: "shop"), headers: stream }
+      expect(session[:cart_extras]).to eq(extra.id => 2)
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+      expect(response.body).to include("shop-extra-#{extra.id}", ">2</span>", "Remover um Luva PP", "shop-cart-badge")
+
+      2.times { delete remove_extra_from_carrinho_path(extra_key: extra.id, source: "shop"), headers: stream }
+      expect(session[:cart_extras]).to be_empty
+      expect(response.body).to include("Adicionar Luva PP")
+      expect(response.body).not_to include("Remover um")
+    end
+
+    it "mantém o carrinho atualizando a lista quando a origem não é a loja" do
+      post add_extra_to_carrinho_path(extra_key: extra.id), headers: stream
+      expect(response.body).to include("cart-items")
+    end
+  end
+
   describe "DELETE /carrinho" do
     before { post add_to_carrinho_path(availability_id: av.id) }
 
