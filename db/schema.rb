@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_17_000000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_29_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -189,7 +189,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_17_000000) do
     t.index ["clinic_id"], name: "index_manual_revenue_entries_on_clinic_id"
     t.index ["created_by_id"], name: "index_manual_revenue_entries_on_created_by_id"
     t.check_constraint "amount_cents > 0", name: "manual_revenue_entries_amount_positive"
-    t.check_constraint "category::text = ANY (ARRAY['turno'::character varying, 'insumo'::character varying]::text[])", name: "manual_revenue_entries_category_check"
+    t.check_constraint "category::text = ANY (ARRAY['turno'::character varying, 'insumo'::character varying, 'servico'::character varying]::text[])", name: "manual_revenue_entries_category_check"
   end
 
   create_table "payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
